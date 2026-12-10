@@ -1,0 +1,35 @@
+@model User
+@{
+    ViewData["Title"] = "Remover usuário";
+    var bookingCount = ViewData["BookingCount"] as int? ?? 0;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="page-header"><div><h1>Remover usuário</h1><p class="subtitle">Confira os dados antes de remover.</p></div></div>
+        <div class="card border-danger-subtle">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Nome</dt><dd class="col-sm-8">@Model.Name</dd>
+                    <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8">@Model.Email</dd>
+                    <dt class="col-sm-4">Matrícula</dt><dd class="col-sm-8">@Model.Registration</dd>
+                    <dt class="col-sm-4">Papel</dt><dd class="col-sm-8">@Model.Role</dd>
+                </dl>
+                @if (bookingCount > 0)
+                {
+                    <div class="alert alert-warning mt-3 mb-0">
+                        Este usuário possui <strong>@bookingCount</strong> agendamento(s), que também serão removidos.
+                    </div>
+                }
+            </div>
+            <div class="card-footer">
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2"
+                      data-confirm="Tem certeza que deseja remover o usuário @Model.Name? Esta ação não pode ser desfeita."
+                      data-confirm-title="Remover usuário" data-confirm-button="btn-danger" data-confirm-label="Remover">
+                    <button type="submit" class="btn btn-danger">Remover</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

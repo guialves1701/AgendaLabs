@@ -1,0 +1,47 @@
+@model CancelBookingViewModel
+@{
+    ViewData["Title"] = "Cancelar agendamento";
+    var b = (Booking)ViewData["Booking"]!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-7">
+        <div class="page-header">
+            <div>
+                <h1>Cancelar agendamento</h1>
+                <p class="subtitle">Informe a justificativa. O responsável será avisado por e-mail.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-danger-subtle mb-4">
+                    <div class="time-chip bg-white">@b.Start.ToString("dd/MM")<small>@b.Start.ToString("HH:mm")-@b.End.ToString("HH:mm")</small></div>
+                    <div class="min-w-0">
+                        <div class="fw-semibold text-ink">@b.Laboratory!.DisplayName</div>
+                        <div class="small text-muted text-truncate">@b.Reason · @b.User!.Name</div>
+                    </div>
+                </div>
+
+                <form asp-action="Cancel" method="post"
+                      data-confirm="Tem certeza que deseja cancelar este agendamento? O responsável será notificado por e-mail."
+                      data-confirm-title="Cancelar agendamento" data-confirm-button="btn-danger" data-confirm-label="Sim, cancelar">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="mb-4">
+                        <label asp-for="Justification" class="form-label"></label>
+                        <textarea asp-for="Justification" class="form-control" rows="4" placeholder="Explique o motivo do cancelamento"></textarea>
+                        <span asp-validation-for="Justification" class="text-danger small"></span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle me-1"></i>Cancelar agendamento</button>
+                        <a asp-action="Details" asp-route-id="@b.Id" class="btn btn-outline-secondary">Voltar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,141 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model BookingFormViewModel
+@{
+    ViewData["Title"] = "Novo agendamento";
+    var labs = (SelectList)ViewData["Labs"]!;
+    var today = DateOnly.FromDateTime(AppClock.Today).ToString("yyyy-MM-dd");
+}
+
+<div class="page-header">
+    <div>
+        <h1>Novo agendamento</h1>
+        <p class="subtitle">Escolha o laboratório, o dia e o horário da sua aula ou evento.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                @if (!labs.Any())
+                {
+                    <div class="empty-state"><i class="bi bi-pc-display"></i>Nenhum laboratório cadastrado ainda.</div>
+                }
+                else
+                {
+                    <form asp-action="Create" method="post" id="bookingForm"
+                          data-confirm="Confirmar agendamento?" data-confirm-title="Confirmar agendamento"
+                          data-confirm-builder="buildBookingSummary" data-confirm-label="Confirmar agendamento" data-confirm-button="btn-success">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="LaboratoryId" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-pc-display"></i></span>
+                                <select asp-for="LaboratoryId" asp-items="labs" class="form-select">
+                                    <option value="0">Selecione...</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="LaboratoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-4">
+                                <label asp-for="Date" class="form-label"></label>
+                                <input asp-for="Date" type="date" class="form-control" min="@today" />
+                                <span asp-validation-for="Date" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <label asp-for="StartTime" class="form-label"></label>
+                                <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                                <span asp-validation-for="StartTime" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <label asp-for="EndTime" class="form-label"></label>
+                                <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                                <span asp-validation-for="EndTime" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Reason" class="form-label"></label>
+                            <textarea asp-for="Reason" class="form-control" rows="3" placeholder="Ex.: Aula de Programação Web - Turma 3A"></textarea>
+                            <span asp-validation-for="Reason" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success px-4"><i class="bi bi-calendar-check me-1"></i>Agendar</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header"><h2 class="card-title-sm h6"><i class="bi bi-calendar-day"></i>Ocupação do laboratório no dia</h2></div>
+            <div class="card-body" id="dayAgenda">
+                <p class="text-muted mb-0">Selecione o laboratório e a data para ver os horários já reservados.</p>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-body small text-muted">
+                <div class="d-flex gap-2 mb-2"><i class="bi bi-check2-circle text-success"></i>O sistema impede reservas com horários sobrepostos.</div>
+                <div class="d-flex gap-2 mb-2"><i class="bi bi-envelope text-primary"></i>Você recebe a confirmação por e-mail.</div>
+                <div class="d-flex gap-2"><i class="bi bi-x-circle text-danger"></i>Cancelamentos exigem justificativa.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function buildBookingSummary(form) {
+            const lab = form.querySelector('#LaboratoryId');
+            const date = form.querySelector('#Date').value.split('-').reverse().join('/');
+            const start = form.querySelector('#StartTime').value;
+            const end = form.querySelector('#EndTime').value;
+            const reason = form.querySelector('#Reason').value;
+            return '<p class="text-muted">Confira os dados do agendamento:</p>' +
+                '<ul class="list-unstyled mb-0">' +
+                '<li class="mb-2"><i class="bi bi-pc-display me-2 text-primary"></i><strong>' + escapeHtml(lab.options[lab.selectedIndex].text) + '</strong></li>' +
+                '<li class="mb-2"><i class="bi bi-calendar-event me-2 text-primary"></i>' + escapeHtml(date) + '</li>' +
+                '<li class="mb-2"><i class="bi bi-clock me-2 text-primary"></i>' + escapeHtml(start) + ' às ' + escapeHtml(end) + '</li>' +
+                '<li><i class="bi bi-chat-left-text me-2 text-primary"></i>' + escapeHtml(reason) + '</li>' +
+                '</ul>';
+        }
+
+        (function () {
+            const labEl = document.getElementById('LaboratoryId');
+            const dateEl = document.getElementById('Date');
+            const target = document.getElementById('dayAgenda');
+            if (!labEl || !dateEl) return;
+
+            const baseUrl = '@Url.Action("DayAgenda", "Bookings")';
+            const hint = '<p class="text-muted mb-0">Selecione o laboratório e a data para ver os horários já reservados.</p>';
+            const fail = '<p class="text-danger mb-0">Não foi possível carregar a agenda.</p>';
+
+            async function loadAgenda() {
+                if (!labEl.value || labEl.value === '0' || !dateEl.value) {
+                    target.innerHTML = hint;
+                    return;
+                }
+                target.innerHTML = '<div class="text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Carregando...</div>';
+                try {
+                    const params = new URLSearchParams({ labId: labEl.value, date: dateEl.value });
+                    const res = await fetch(baseUrl + '?' + params.toString());
+                    target.innerHTML = res.ok ? await res.text() : fail;
+                } catch {
+                    target.innerHTML = fail;
+                }
+            }
+
+            labEl.addEventListener('change', loadAgenda);
+            dateEl.addEventListener('change', loadAgenda);
+            loadAgenda();
+        })();
+    </script>
+}

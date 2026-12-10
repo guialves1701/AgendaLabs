@@ -1,0 +1,56 @@
+@model List<Laboratory>
+@{
+    ViewData["Title"] = "Laboratórios";
+    var isAdmin = User.IsAdmin();
+    var counts = ViewData["UpcomingCounts"] as Dictionary<int, int> ?? new();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Laboratórios</h1>
+        <p class="subtitle">@Model.Count laboratório(s) disponíveis para agendamento</p>
+    </div>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Novo laboratório</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-pc-display"></i>Nenhum laboratório cadastrado.</div></div>
+}
+
+<div class="row g-3">
+    @foreach (var lab in Model)
+    {
+        counts.TryGetValue(lab.Id, out var upcoming);
+        <div class="col-md-6 col-xl-4">
+            <div class="card lab-card hover-lift h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="lab-icon"><i class="bi bi-pc-display-horizontal"></i></div>
+                        <div class="min-w-0">
+                            <h2 class="h5 mb-0">Lab @lab.Number</h2>
+                            <div class="text-muted small text-truncate">@(string.IsNullOrWhiteSpace(lab.Name) ? "Sem localização" : lab.Name)</div>
+                        </div>
+                    </div>
+                    <div class="lab-meta mb-3">
+                        <span class="chip primary"><i class="bi bi-people"></i>@lab.Capacity lugares</span>
+                        <span class="chip @(upcoming > 0 ? "" : "success")"><i class="bi bi-calendar-event"></i>@upcoming agendamento(s)</span>
+                    </div>
+                    <div class="small text-muted pre-line"><i class="bi bi-tools me-1"></i>@(string.IsNullOrWhiteSpace(lab.Equipment) ? "Sem equipamentos informados." : lab.Equipment)</div>
+                </div>
+                <div class="card-footer d-flex flex-wrap gap-2">
+                    <a asp-controller="Bookings" asp-action="Create" asp-route-labId="@lab.Id" class="btn btn-sm btn-primary"><i class="bi bi-calendar-plus me-1"></i>Agendar</a>
+                    <a asp-action="Details" asp-route-id="@lab.Id" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                    @if (isAdmin)
+                    {
+                        <a asp-action="Edit" asp-route-id="@lab.Id" class="btn btn-sm btn-outline-primary ms-auto" title="Editar"><i class="bi bi-pencil"></i></a>
+                        <a asp-action="Delete" asp-route-id="@lab.Id" class="btn btn-sm btn-light-danger" title="Excluir"><i class="bi bi-trash"></i></a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

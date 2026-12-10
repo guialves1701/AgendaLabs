@@ -1,0 +1,39 @@
+@model Laboratory
+@{
+    ViewData["Title"] = "Excluir laboratório";
+    var upcoming = ViewData["UpcomingCount"] as int? ?? 0;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="page-header"><div><h1>Excluir laboratório</h1><p class="subtitle">Confira os dados antes de excluir.</p></div></div>
+        <div class="card border-danger-subtle">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Número</dt><dd class="col-sm-8">@Model.Number</dd>
+                    <dt class="col-sm-4">Nome</dt><dd class="col-sm-8">@(Model.Name ?? "-")</dd>
+                    <dt class="col-sm-4">Capacidade</dt><dd class="col-sm-8">@Model.Capacity</dd>
+                </dl>
+                @if (upcoming > 0)
+                {
+                    <div class="alert alert-danger mt-3 mb-0">
+                        Este laboratório possui <strong>@upcoming</strong> agendamento(s) futuro(s) e não pode ser excluído.
+                        Cancele os agendamentos antes.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning mt-3 mb-0">O histórico de agendamentos deste laboratório também será removido.</div>
+                }
+            </div>
+            <div class="card-footer">
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2"
+                      data-confirm="Tem certeza que deseja excluir o laboratório @Model.Number?"
+                      data-confirm-title="Excluir laboratório" data-confirm-button="btn-danger" data-confirm-label="Excluir">
+                    <button type="submit" class="btn btn-danger" disabled="@(upcoming > 0)">Excluir</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsAdmin();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string c, string? a = null) =>
+        controller == c && (a is null || action == a) ? "active" : "";
+}
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
+    <title>@ViewData["Title"] - AgendaLabs</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+@if (!isAuth)
+{
+    @* Páginas públicas (login): fundo em gradiente, sem menu *@
+    <body class="auth-page d-flex flex-column">
+        <main role="main" class="container flex-grow-1 d-flex align-items-center justify-content-center py-4">
+            @RenderBody()
+        </main>
+        <footer class="text-center text-white-50 small pb-3">&copy; @DateTime.Now.Year AgendaLabs</footer>
+        @await Html.PartialAsync("_Notifications")
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+}
+else
+{
+    <body class="d-flex flex-column min-vh-100">
+        <header>
+            <nav class="navbar navbar-expand-lg navbar-dark app-navbar mb-4">
+                <div class="container">
+                    <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                        <span class="brand-mark"><i class="bi bi-calendar2-check"></i></span> AgendaLabs
+                    </a>
+                    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                            aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1 mt-2 mt-lg-0">
+                            <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>Início</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Bookings", "Index")" asp-controller="Bookings" asp-action="Index"><i class="bi bi-calendar3"></i>Agendamentos</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Bookings", "Create")" asp-controller="Bookings" asp-action="Create"><i class="bi bi-plus-circle"></i>Novo agendamento</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Labs")" asp-controller="Labs" asp-action="Index"><i class="bi bi-pc-display"></i>Laboratórios</a></li>
+                            @if (isAdmin)
+                            {
+                                <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i>Usuários</a></li>
+                            }
+                        </ul>
+                        <ul class="navbar-nav mb-2 mb-lg-0">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="avatar">@Ui.Initials(User.Identity!.Name)</span>
+                                    <span class="d-lg-none d-xl-inline">@User.Identity!.Name</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li class="px-3 py-2">
+                                        <div class="fw-semibold">@User.Identity!.Name</div>
+                                        <div class="small text-muted">@(isAdmin ? "Administrador" : "Professor")</div>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-2"></i>Alterar senha</a></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sair</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main role="main" class="container flex-grow-1 pb-5">
+            @RenderBody()
+        </main>
+
+        <footer class="border-top bg-white py-3">
+            <div class="container d-flex justify-content-between flex-wrap gap-2 footer-app">
+                <span>&copy; @DateTime.Now.Year AgendaLabs · Agendamento de Laboratórios</span>
+                <span><i class="bi bi-clock me-1"></i>@AppClock.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+        </footer>
+
+        @await Html.PartialAsync("_Notifications")
+
+        @* Modal genérico de confirmação (usado por formulários com data-confirm) *@
+        <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmModalTitle">Confirmação</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body" id="confirmModalBody"></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Voltar</button>
+                        <button type="button" class="btn btn-primary" id="confirmModalOk">Confirmar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+}
+</html>

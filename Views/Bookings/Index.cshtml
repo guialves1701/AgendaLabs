@@ -1,0 +1,107 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model List<Booking>
+@{
+    ViewData["Title"] = "Agendamentos";
+    var now = AppClock.Now;
+    var userId = User.GetUserId();
+    var isAdmin = User.IsAdmin();
+    var period = ViewData["Period"] as string ?? "proximos";
+    var mine = ViewData["Mine"] as bool? ?? false;
+    var date = ViewData["Date"] as DateOnly?;
+    var labs = (SelectList)ViewData["Labs"]!;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Agendamentos</h1>
+        <p class="subtitle">@Model.Count resultado(s) encontrado(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Novo agendamento</a>
+</div>
+
+<form method="get" class="card mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small mb-1" for="period">Período</label>
+                <select id="period" name="period" class="form-select">
+                    <option value="proximos" selected="@(period == "proximos")">Próximos / em andamento</option>
+                    <option value="historico" selected="@(period == "historico")">Histórico (concluídos e cancelados)</option>
+                    <option value="todos" selected="@(period == "todos")">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small mb-1" for="labId">Laboratório</label>
+                <select id="labId" name="labId" class="form-select" asp-items="labs">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small mb-1" for="date">Data</label>
+                <input id="date" type="date" name="date" class="form-control" value="@date?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" role="switch" name="mine" value="true" id="mine" checked="@mine" />
+                    <label class="form-check-label" for="mine">Somente os meus</label>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary" title="Limpar filtros"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover table-stack">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Laboratório</th>
+                    <th>Responsável</th>
+                    <th>Motivo</th>
+                    <th>Status</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="empty-row">
+                            <div class="empty-state"><i class="bi bi-calendar2-x"></i>Nenhum agendamento encontrado com esses filtros.</div>
+                        </td>
+                    </tr>
+                }
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td data-label="Data" class="fw-semibold text-nowrap">@b.Start.ToString("dd/MM/yyyy")</td>
+                        <td data-label="Horário" class="text-nowrap">@b.Start.ToString("HH:mm") - @b.End.ToString("HH:mm")</td>
+                        <td data-label="Laboratório">@b.Laboratory!.DisplayName</td>
+                        <td data-label="Responsável">
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <span class="avatar d-none d-md-inline-grid" style="width:28px;height:28px;font-size:.7rem">@Ui.Initials(b.User!.Name)</span>@b.User!.Name
+                            </span>
+                        </td>
+                        <td data-label="Motivo">@b.Reason</td>
+                        <td data-label="Status"><span class="badge @b.StatusBadgeClass(now)">@b.DisplayStatus(now)</span></td>
+                        <td data-label="Ações" class="text-end text-nowrap">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="Details" asp-route-id="@b.Id" class="btn btn-sm btn-outline-secondary" title="Detalhes"><i class="bi bi-eye"></i></a>
+                                @if (b.CanBeCancelledBy(userId, isAdmin, now))
+                                {
+                                    <a asp-action="Cancel" asp-route-id="@b.Id" class="btn btn-sm btn-light-danger" title="Cancelar"><i class="bi bi-x-circle"></i></a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

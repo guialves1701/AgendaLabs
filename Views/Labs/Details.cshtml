@@ -1,0 +1,64 @@
+@model Laboratory
+@{
+    ViewData["Title"] = $"Lab {Model.Number}";
+    var upcoming = ViewData["Upcoming"] as List<Booking> ?? [];
+    var now = AppClock.Now;
+}
+
+<div class="page-header">
+    <div class="d-flex align-items-center gap-3">
+        <div class="lab-card"><div class="lab-icon"><i class="bi bi-pc-display-horizontal"></i></div></div>
+        <div>
+            <h1>@Model.DisplayName</h1>
+            <p class="subtitle">@Model.Capacity lugares · @upcoming.Count agendamento(s) futuro(s)</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Bookings" asp-action="Create" asp-route-labId="@Model.Id" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Agendar</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><h2 class="card-title-sm h6"><i class="bi bi-info-circle"></i>Informações</h2></div>
+            <div class="card-body">
+                <dl class="detail-list mb-0">
+                    <dt>Número</dt><dd>@Model.Number</dd>
+                    <dt>Nome / localização</dt><dd>@(Model.Name ?? "-")</dd>
+                    <dt>Capacidade</dt><dd>@Model.Capacity alunos</dd>
+                    <dt>Equipamentos disponíveis</dt><dd class="pre-line mb-0">@(string.IsNullOrWhiteSpace(Model.Equipment) ? "-" : Model.Equipment)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><h2 class="card-title-sm h6"><i class="bi bi-calendar3"></i>Próximos agendamentos</h2></div>
+            <div class="table-responsive">
+                <table class="table table-hover table-stack">
+                    <thead>
+                        <tr><th>Data</th><th>Horário</th><th>Responsável</th><th>Motivo</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        @if (!upcoming.Any())
+                        {
+                            <tr><td colspan="5" class="empty-row"><div class="empty-state"><i class="bi bi-emoji-smile"></i>Nenhum agendamento futuro. Laboratório livre!</div></td></tr>
+                        }
+                        @foreach (var b in upcoming)
+                        {
+                            <tr>
+                                <td data-label="Data">@b.Start.ToString("dd/MM/yyyy")</td>
+                                <td data-label="Horário" class="text-nowrap">@b.Start.ToString("HH:mm") - @b.End.ToString("HH:mm")</td>
+                                <td data-label="Responsável">@b.User!.Name</td>
+                                <td data-label="Motivo">@b.Reason</td>
+                                <td data-label="Status"><span class="badge @b.StatusBadgeClass(now)">@b.DisplayStatus(now)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,63 @@
+@model Booking
+@{
+    ViewData["Title"] = "Detalhes do agendamento";
+    var now = AppClock.Now;
+    var canCancel = Model.CanBeCancelledBy(User.GetUserId(), User.IsAdmin(), now);
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="page-header">
+            <div>
+                <h1>Agendamento #@Model.Id</h1>
+                <p class="subtitle">Criado em @Model.CreatedAt.ToString("dd/MM/yyyy 'às' HH:mm")</p>
+            </div>
+            <span class="badge fs-6 @Model.StatusBadgeClass(now)"><span class="status-dot"></span>@Model.DisplayStatus(now)</span>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="time-chip fs-6 px-3 py-2">@Model.Start.ToString("dd/MM")<small>@Model.Start.ToString("dddd")</small></div>
+                    <div>
+                        <div class="h5 mb-0">@Model.Start.ToString("HH:mm") às @Model.End.ToString("HH:mm")</div>
+                        <div class="text-muted">@Model.Start.ToString("dd 'de' MMMM 'de' yyyy")</div>
+                    </div>
+                </div>
+
+                <dl class="row detail-list mb-0">
+                    <dt class="col-sm-4">Laboratório</dt>
+                    <dd class="col-sm-8"><a asp-controller="Labs" asp-action="Details" asp-route-id="@Model.LaboratoryId" class="text-decoration-none">@Model.Laboratory!.DisplayName</a> <span class="text-muted">(@Model.Laboratory!.Capacity lugares)</span></dd>
+
+                    <dt class="col-sm-4">Motivo</dt>
+                    <dd class="col-sm-8">@Model.Reason</dd>
+
+                    <dt class="col-sm-4">Responsável</dt>
+                    <dd class="col-sm-8 d-flex align-items-center gap-2">
+                        <span class="avatar">@Ui.Initials(Model.User!.Name)</span>
+                        <span>@Model.User!.Name<br /><span class="small text-muted">@Model.User.Email</span></span>
+                    </dd>
+                </dl>
+
+                @if (Model.Status == BookingStatus.Cancelado)
+                {
+                    <div class="alert alert-danger d-flex gap-3 mt-3 mb-0">
+                        <i class="bi bi-x-octagon-fill fs-4"></i>
+                        <div>
+                            <div><strong>Cancelado</strong> por @Model.CancelledBy em @Model.CancelledAt?.ToString("dd/MM/yyyy HH:mm")</div>
+                            <div><strong>Justificativa:</strong> <span class="pre-line">@Model.CancellationReason</span></div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="card-footer d-flex gap-2 flex-wrap">
+                @if (canCancel)
+                {
+                    <a asp-action="Cancel" asp-route-id="@Model.Id" class="btn btn-light-danger"><i class="bi bi-x-circle me-1"></i>Cancelar agendamento</a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Voltar</a>
+                <a asp-action="Create" asp-route-labId="@Model.LaboratoryId" class="btn btn-outline-primary ms-auto"><i class="bi bi-calendar-plus me-1"></i>Novo neste lab</a>
+            </div>
+        </div>
+    </div>
+</div>

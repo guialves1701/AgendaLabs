@@ -1,0 +1,87 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Usuários";
+    var currentId = User.GetUserId();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Usuários</h1>
+        <p class="subtitle">Gerencie quem pode acessar e agendar laboratórios</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Novo usuário</a>
+</div>
+
+<form method="get" class="mb-3">
+    <div class="input-group" style="max-width: 480px">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" name="search" value="@ViewData["Search"]" class="form-control" placeholder="Buscar por nome, e-mail ou matrícula" />
+        <button class="btn btn-primary" type="submit">Buscar</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover table-stack">
+            <thead>
+                <tr>
+                    <th>Usuário</th>
+                    <th>Matrícula</th>
+                    <th>Papel</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="4" class="empty-row"><div class="empty-state"><i class="bi bi-people"></i>Nenhum usuário encontrado.</div></td></tr>
+                }
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td data-label="Usuário">
+                            <div class="d-flex align-items-center gap-2 text-start">
+                                <span class="avatar d-none d-md-inline-grid">@Ui.Initials(u.Name)</span>
+                                <div>
+                                    <div class="fw-semibold">
+                                        @u.Name
+                                        @if (u.Id == currentId)
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary-emphasis ms-1">você</span>
+                                        }
+                                    </div>
+                                    <div class="small text-muted">@u.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Matrícula">@u.Registration</td>
+                        <td data-label="Papel">
+                            @if (u.Role == UserRole.Administrador)
+                            {
+                                <span class="badge badge-soft bg-primary-subtle text-primary-emphasis border-primary-subtle"><i class="bi bi-shield-check me-1"></i>Administrador</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-soft bg-info-subtle text-info-emphasis border-info-subtle"><i class="bi bi-mortarboard me-1"></i>Professor</span>
+                            }
+                        </td>
+                        <td data-label="Ações" class="text-end text-nowrap">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
+                                @if (u.Id != currentId)
+                                {
+                                    <a asp-action="Delete" asp-route-id="@u.Id" class="btn btn-sm btn-light-danger" title="Remover"><i class="bi bi-trash"></i></a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="d-flex gap-3 flex-wrap small text-muted mt-3">
+    <span><i class="bi bi-shield-check text-primary me-1"></i><strong>Administrador:</strong> gerencia usuários e laboratórios; cancela qualquer agendamento.</span>
+    <span><i class="bi bi-mortarboard text-info me-1"></i><strong>Professor:</strong> agenda e cancela apenas os próprios agendamentos.</span>
+</div>

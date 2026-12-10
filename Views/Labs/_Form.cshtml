@@ -1,0 +1,26 @@
+@model Laboratory
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Number" class="form-label"></label>
+        <input asp-for="Number" class="form-control" placeholder="Ex.: 101" />
+        <span asp-validation-for="Number" class="text-danger small"></span>
+    </div>
+    <div class="col-md-5">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="Ex.: Bloco A, 1º andar" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Capacity" class="form-label"></label>
+        <input asp-for="Capacity" class="form-control" min="1" max="500" />
+        <span asp-validation-for="Capacity" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Equipment" class="form-label"></label>
+        <textarea asp-for="Equipment" class="form-control" rows="4" placeholder="Ex.: 30 computadores, projetor, quadro branco, ar-condicionado"></textarea>
+        <span asp-validation-for="Equipment" class="text-danger small"></span>
+    </div>
+</div>

@@ -1,0 +1,22 @@
+@model Laboratory
+@{
+    ViewData["Title"] = "Novo laboratório";
+}
+
+<div class="page-header"><div><h1>Novo laboratório</h1><p class="subtitle">Cadastre número, capacidade e equipamentos.</p></div></div>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Cadastrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
